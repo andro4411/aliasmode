@@ -12,7 +12,7 @@ version=""
 agent_setup=0
 
 fail() {
-  echo "AliasMode install failed: $1" >&2
+  echo "NEXORA install failed: $1" >&2
   exit 1
 }
 
@@ -69,7 +69,7 @@ install_system_packages() {
   done
   command -v zstd >/dev/null || missing+=(zstd)
   [[ ${#missing[@]} -gt 0 ]] || return 0
-  echo "AliasMode needs these system parts: ${missing[*]}"
+  echo "NEXORA needs these system parts: ${missing[*]}"
   if command -v apt-get >/dev/null; then
     as_root apt-get update -q
     as_root apt-get install -y -q libwebkit2gtk-4.1-0 libnss3 libgbm1 "$(apt_package libasound2t64 libasound2)" \
@@ -95,7 +95,7 @@ apparmor_profile="/etc/apparmor.d/aliasmode-chromium"
 allow_chrome_sandbox() {
   [[ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null || true)" == 1 ]] || return 0
   [[ -f "$apparmor_profile" ]] && return 0
-  echo "AliasMode allows its Chrome runtimes to start their sandbox (AppArmor profile $apparmor_profile)."
+  echo "NEXORA allows its Chrome runtimes to start their sandbox (AppArmor profile $apparmor_profile)."
   as_root tee "$apparmor_profile" >/dev/null <<'PROFILE'
 # AliasMode: the Chrome runtimes that AliasMode downloads may create the user namespace of their sandbox.
 abi <abi/4.0>,
@@ -111,7 +111,7 @@ PROFILE
   if ! as_root apparmor_parser -r "$apparmor_profile" \
     || ! as_root grep -q "^aliasmode-chromium " /sys/kernel/security/apparmor/profiles; then
     as_root rm -f "$apparmor_profile"
-    echo "AliasMode warning: AppArmor on this computer cannot allow the Chrome sandbox, so Chrome profiles cannot open. Firefox profiles work." >&2
+    echo "NEXORA warning: AppArmor on this computer cannot allow the Chrome sandbox, so Chrome profiles cannot open. Firefox profiles work." >&2
   fi
 }
 
@@ -134,8 +134,8 @@ main() {
 if [[ -z "$version" ]]; then
   # The newest release that has a Linux build; the API lists releases newest first.
   version="$(curl -fsSL "https://api.github.com/repos/aliasmode/aliasmode/releases?per_page=20" \
-    | grep -o 'AliasMode_[^"/]*_x86_64-linux\.tar\.gz' | head -n 1 \
-    | sed -e 's/^AliasMode_//' -e 's/_x86_64-linux\.tar\.gz$//')" || true
+    | grep -o 'NEXORA_[^"/]*_x86_64-linux\.tar\.gz' | head -n 1 \
+    | sed -e 's/^NEXORA_//' -e 's/_x86_64-linux\.tar\.gz$//')" || true
   [[ -n "$version" ]] || fail "no Linux release was found"
 fi
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || fail "the version is not valid"
@@ -144,13 +144,13 @@ install_system_packages
 allow_chrome_sandbox
 
 if [[ "$(installed_version || true)" != "$version" ]]; then
-  running && fail "AliasMode is open. Quit AliasMode, then run this command again"
+  running && fail "NEXORA is open. Quit AliasMode, then run this command again"
   mkdir -p "$data_home"
   # Unpacked beside the app folder, so the swap stays on one file system.
   work="$(mktemp -d "$data_home/.aliasmode-install.XXXXXX")"
   # An interrupted swap puts the previous app back.
   trap '[[ -e "$root" || ! -e "$work/previous" ]] || mv "$work/previous" "$root"; rm -rf "$work"' EXIT
-  archive="AliasMode_${version}_x86_64-linux.tar.gz"
+  archive="NEXORA_${version}_x86_64-linux.tar.gz"
   curl -fsSL -o "$work/SHA256SUMS-linux.txt" "$base/v$version/SHA256SUMS-linux.txt" \
     || fail "version $version has no Linux build"
   curl -fL --progress-bar -o "$work/$archive" "$base/v$version/$archive" || fail "the download did not complete"
@@ -181,7 +181,7 @@ mkdir -p "$applications"
 cat > "$applications/aliasmode.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=AliasMode
+Name=NEXORA
 Comment=Browser profiles with separate identities
 Exec="$root/bin/aliasmode"
 Icon=$root/share/icons/hicolor/512x512/apps/aliasmode.png
@@ -194,7 +194,7 @@ command -v update-desktop-database >/dev/null && update-desktop-database "$appli
 if [[ "$agent_setup" == 1 ]]; then
   exec "$helper" setup --client auto --yes --json
 fi
-echo "AliasMode $version is installed in $root. Open it from your app menu."
+echo "NEXORA $version is installed in $root. Open it from your app menu."
 }
 
 main
