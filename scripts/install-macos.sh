@@ -43,6 +43,7 @@ fi
 applications="/Applications"
 [[ -w "$applications" ]] || applications="$HOME/Applications"
 app="$applications/NEXORA.app"
+legacy_app="$applications/AliasMode.app"
 helper="$app/Contents/MacOS/aliasmode-mcp"
 
 installed_version() {
@@ -76,4 +77,5 @@ fi
 if [[ "$agent_setup" == 1 ]]; then
   exec "$helper" setup --client auto --yes --json
 fi
+if [[ -d "$legacy_app" && "$legacy_app" != "$app" ]]; then rm -rf "$legacy_app"; fi
 echo "NEXORA $version is installed in $applications. Open it from there."
