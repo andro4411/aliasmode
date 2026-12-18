@@ -77,7 +77,7 @@ fn services_go_url(url: &str) -> bool {
             .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
 }
 
-/// "Manage on NobleProxy" opens the short-lived sign-in link that AliasMode Cloud got from NobleProxy.
+/// "Manage on NobleProxy" opens the short-lived sign-in link that NEXORA Cloud got from NobleProxy.
 /// Only this exact form: one `h` token of URL-safe characters, no other parameter and no fragment.
 fn nobleproxy_handoff_url(url: &str) -> bool {
     let Some(token) = url.strip_prefix("https://nobleproxy.com/continue/aliasmode?h=") else {
@@ -89,7 +89,7 @@ fn nobleproxy_handoff_url(url: &str) -> bool {
             .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-')
 }
 
-/// A wallet top-up by card opens the Stripe Checkout page that AliasMode Cloud created.
+/// A wallet top-up by card opens the Stripe Checkout page that NEXORA Cloud created.
 /// Only that host, with plain path and fragment characters, so no query can redirect elsewhere.
 fn stripe_checkout_url(url: &str) -> bool {
     let Some(rest) = url.strip_prefix("https://checkout.stripe.com/") else {
@@ -473,8 +473,8 @@ mod tests {
     #[test]
     fn removes_windows_namespace_prefix_before_cli_use() {
         assert_eq!(
-            cli_compatible_windows_path(Path::new(r"\\?\C:\Users\AliasMode\playwright")),
-            PathBuf::from(r"C:\Users\AliasMode\playwright"),
+            cli_compatible_windows_path(Path::new(r"\\?\C:\Users\NEXORA\playwright")),
+            PathBuf::from(r"C:\Users\NEXORA\playwright"),
         );
         assert_eq!(
             cli_compatible_windows_path(Path::new(r"\\?\UNC\server\share\playwright")),
@@ -656,14 +656,14 @@ pub fn run() {
             if !cfg!(dev) {
                 let helper = std::env::current_exe()?
                     .parent()
-                    .ok_or_else(|| boxed("AliasMode installation directory is unavailable"))?
+                    .ok_or_else(|| boxed("NEXORA installation directory is unavailable"))?
                     .join(if cfg!(windows) {
                         "aliasmode-mcp.exe"
                     } else {
                         "aliasmode-mcp"
                     });
                 if !helper.is_file() {
-                    return Err(boxed("installed AliasMode agent helper is unavailable"));
+                    return Err(boxed("installed NEXORA agent helper is unavailable"));
                 }
             }
             let nonce = hex::encode(random::<[u8; 32]>());
@@ -730,7 +730,7 @@ pub fn run() {
                 .map_err(|error| boxed(format!("invalid sidecar URL: {error}")))?;
             let readiness_data_dir = data_dir.clone();
             let webview_builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
-                .title("AliasMode")
+                .title("NEXORA")
                 .visible(!background)
                 .inner_size(1280.0, 800.0)
                 .min_inner_size(960.0, 640.0)
@@ -811,13 +811,13 @@ pub fn run() {
             }
             if let Err(error) = update_attempt::reconcile_after_startup(&data_dir, &update_relaunch)
             {
-                eprintln!("AliasMode could not reconcile the previous update result: {error}");
+                eprintln!("NEXORA could not reconcile the previous update result: {error}");
             }
             startup_cleanup.disarm();
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("AliasMode desktop failed");
+        .expect("NEXORA desktop failed");
 
     let requested_exit_code = Arc::new(AtomicI32::new(0));
     let exit_code = Arc::clone(&requested_exit_code);
