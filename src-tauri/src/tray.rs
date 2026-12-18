@@ -29,7 +29,7 @@ impl TrayState {
         self.created.load(Ordering::Acquire)
     }
 
-    /// `Some(true)` keeps AliasMode in the tray, `Some(false)` quits, `None` asks on close.
+    /// `Some(true)` keeps NEXORA in the tray, `Some(false)` quits, `None` asks on close.
     pub fn preference(&self) -> Option<bool> {
         fs::read(&self.settings_path)
             .ok()
@@ -90,7 +90,7 @@ fn appindicator_installed() -> bool {
 
 pub fn install(app: &AppHandle) {
     if !appindicator_installed() {
-        eprintln!("AliasMode could not create the tray icon: no appindicator library is installed");
+        eprintln!("NEXORA could not create the tray icon: no appindicator library is installed");
         return;
     }
     match build(app) {
@@ -98,7 +98,7 @@ pub fn install(app: &AppHandle) {
             .state::<TrayState>()
             .created
             .store(true, Ordering::Release),
-        Err(error) => eprintln!("AliasMode could not create the tray icon: {error}"),
+        Err(error) => eprintln!("NEXORA could not create the tray icon: {error}"),
     }
 }
 
@@ -114,12 +114,12 @@ fn quit_from_tray(app: &AppHandle) {
 fn build(app: &AppHandle) -> tauri::Result<()> {
     let builder = TrayIconBuilder::with_id("main")
         .icon(Image::from_bytes(include_bytes!("../icons/icon.png"))?)
-        .tooltip("AliasMode");
+        .tooltip("NEXORA");
     // AppKit tracks an attached NSMenu on secondary click before mouse-up reaches the panel.
     #[cfg(not(target_os = "macos"))]
     let builder = {
         use tauri::menu::{Menu, MenuItem};
-        let open = MenuItem::with_id(app, "tray-open", "Open AliasMode", true, None::<&str>)?;
+        let open = MenuItem::with_id(app, "tray-open", "Open NEXORA", true, None::<&str>)?;
         let quit = MenuItem::with_id(app, "tray-quit", "Quit", true, None::<&str>)?;
         let menu = Menu::with_items(app, &[&open, &quit])?;
         builder
@@ -142,7 +142,7 @@ fn build(app: &AppHandle) -> tauri::Result<()> {
                 #[cfg(target_os = "macos")]
                 if matches!(button, MouseButton::Left | MouseButton::Right) {
                     if let Err(error) = toggle_panel(tray) {
-                        eprintln!("AliasMode tray panel: {error}");
+                        eprintln!("NEXORA tray panel: {error}");
                         show_main(tray.app_handle());
                     }
                 }
@@ -237,7 +237,7 @@ fn toggle_panel(tray: &tauri::tray::TrayIcon) -> tauri::Result<()> {
                 "tray-panel",
                 WebviewUrl::External(panel_url.clone()),
             )
-            .title("AliasMode Tabs")
+            .title("NEXORA Tabs")
             .inner_size(320.0, 140.0)
             .transparent(true)
             .shadow(false)
@@ -465,7 +465,7 @@ pub fn tray_panel_size(
                     let mut state = layout.borrow_mut();
                     state.heights = [heights[0].clamp(48, 600) as f64, heights[1].min(600) as f64];
                     if let Err(error) = state.apply(&panel) {
-                        eprintln!("AliasMode panel layout: {error}");
+                        eprintln!("NEXORA panel layout: {error}");
                     }
                 })
             })
