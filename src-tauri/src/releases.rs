@@ -36,26 +36,26 @@ const UPDATE_MANIFEST: &str = "latest-linux.json";
 const UPDATE_TARGET: &str = "linux-x86_64";
 const MAX_RELEASE_HIGHLIGHTS: usize = 3;
 const UPDATE_BUSY: &str = "An update operation is already running.";
-const CHECK_FAILED: &str = "AliasMode could not check for updates. Try again.";
+const CHECK_FAILED: &str = "NEXORA could not check for updates. Try again.";
 const DOWNLOAD_INTERRUPTED: &str =
     "The update download was interrupted. Your browsers are still open. Try again.";
 const DOWNLOAD_STALLED: &str = "The update download stopped because no data arrived for 1 minute. Your browsers are still open. Check your connection and try again.";
 const VERIFY_FAILED: &str =
-    "AliasMode could not verify the downloaded update. Your browsers are still open. Try again.";
+    "NEXORA could not verify the downloaded update. Your browsers are still open. Try again.";
 // The release list is about 400 KB without compression. These limits let a slow link finish it.
 const CHECK_TIMEOUT: Duration = Duration::from_secs(30);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const CHECK_RETRY_DELAY: Duration = Duration::from_secs(2);
 #[cfg(not(any(target_os = "macos", target_os = "linux")))]
-const INSTALLATION_UNSAFE: &str = "AliasMode cannot safely update this installation. Close AliasMode and run the full offline installer from the release page. Do not uninstall.";
+const INSTALLATION_UNSAFE: &str = "NEXORA cannot safely update this installation. Close NEXORA and run the full offline installer from the release page. Do not uninstall.";
 #[cfg(target_os = "macos")]
-const INSTALLATION_UNSAFE: &str = "AliasMode cannot update this copy. Move AliasMode to the Applications folder and open it again, or run the install command again.";
+const INSTALLATION_UNSAFE: &str = "NEXORA cannot update this copy. Move NEXORA to the Applications folder and open it again, or run the install command again.";
 #[cfg(target_os = "linux")]
-const INSTALLATION_UNSAFE: &str = "AliasMode cannot update this copy. Close AliasMode and run the install command from aliasmode.com/download again.";
+const INSTALLATION_UNSAFE: &str = "NEXORA cannot update this copy. Close NEXORA and run the install command from aliasmode.com/download again.";
 const CLEANUP_FAILED: &str =
-    "The update was not installed because AliasMode could not safely close browser services. The current version remains installed.";
+    "The update was not installed because NEXORA could not safely close browser services. The current version remains installed.";
 const INSTALL_FAILED: &str =
-    "AliasMode could not start the verified update. The current version will restart.";
+    "NEXORA could not start the verified update. The current version will restart.";
 
 #[derive(Debug, Deserialize)]
 struct GithubAsset {
@@ -232,7 +232,7 @@ fn newest_release(current: &Version, releases: &[GithubRelease]) -> Option<Relea
 }
 
 fn user_agent() -> String {
-    format!("AliasMode/{} release-updater", env!("CARGO_PKG_VERSION"))
+    format!("NEXORA/{} release-updater", env!("CARGO_PKG_VERSION"))
 }
 
 /// Runs a short update request again once after a failure.
@@ -244,7 +244,7 @@ where
     match operation().await {
         Ok(value) => Ok(value),
         Err(error) => {
-            eprintln!("AliasMode update request failed, retrying once: {error}");
+            eprintln!("NEXORA update request failed, retrying once: {error}");
             tokio::time::sleep(CHECK_RETRY_DELAY).await;
             operation().await
         }
@@ -551,13 +551,13 @@ async fn fetch_releases(url: &str, timeout: Duration) -> Result<Vec<GithubReleas
 
 fn update_artifact_name(version: &Version) -> String {
     if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
-        format!("AliasMode_{version}_aarch64.app.tar.gz")
+        format!("NEXORA_{version}_aarch64.app.tar.gz")
     } else if cfg!(target_os = "macos") {
-        format!("AliasMode_{version}_x64.app.tar.gz")
+        format!("NEXORA_{version}_x64.app.tar.gz")
     } else if cfg!(target_os = "linux") {
-        format!("AliasMode_{version}_x86_64-linux.tar.gz")
+        format!("NEXORA_{version}_x86_64-linux.tar.gz")
     } else {
-        format!("AliasMode_{version}_x64-setup.exe")
+        format!("NEXORA_{version}_x64-setup.exe")
     }
 }
 
@@ -579,7 +579,7 @@ fn validate_manifest_result(
         &candidate.tag,
         &update_artifact_name(&candidate.version),
     ) {
-        return Err("release manifest installer URL was not an AliasMode release asset".to_owned());
+        return Err("release manifest installer URL was not an NEXORA release asset".to_owned());
     }
 
     let raw_version = raw_json
@@ -721,7 +721,7 @@ pub async fn check_for_updates(
         target_os = "macos",
         target_os = "linux"
     )) {
-        return Err("AliasMode updates are not available on this system.".to_owned());
+        return Err("NEXORA updates are not available on this system.".to_owned());
     }
     let _guard = coordinator
         .0
@@ -736,7 +736,7 @@ pub async fn check_for_updates(
         }),
         Ok(None) => Ok(UpdateStatus::UpToDate { current_version }),
         Err(error) => {
-            eprintln!("AliasMode update check failed: {error}");
+            eprintln!("NEXORA update check failed: {error}");
             Err(CHECK_FAILED.to_owned())
         }
     }
@@ -747,16 +747,16 @@ pub fn last_update_result(app: AppHandle) -> Result<Option<LastUpdateResult>, St
     let data_dir = app
         .path()
         .app_data_dir()
-        .map_err(|_| "AliasMode could not read the last update result.".to_owned())?;
+        .map_err(|_| "NEXORA could not read the last update result.".to_owned())?;
     update_attempt::last_update_result(&data_dir)
-        .map_err(|_| "AliasMode could not read the last update result.".to_owned())
+        .map_err(|_| "NEXORA could not read the last update result.".to_owned())
 }
 
 fn restart_after_install_failure(app: AppHandle, error: impl std::fmt::Display) {
-    eprintln!("AliasMode update installation failed: {error}");
+    eprintln!("NEXORA update installation failed: {error}");
     app.dialog()
-        .message("AliasMode could not start the verified update. The current version will restart.")
-        .title("AliasMode update failed")
+        .message("NEXORA could not start the verified update. The current version will restart.")
+        .title("NEXORA update failed")
         .kind(MessageDialogKind::Error)
         .buttons(MessageDialogButtons::Ok)
         .show(move |_| app.request_restart());
@@ -768,7 +768,7 @@ fn record_update_failure(
     reason: UpdateFailureReason,
 ) {
     if update_attempt::record_failure(data_dir, attempt_id, reason).is_err() {
-        eprintln!("AliasMode could not store the failed update result");
+        eprintln!("NEXORA could not store the failed update result");
     }
 }
 
@@ -792,7 +792,7 @@ fn log_update_failure(data_dir: &std::path::Path, version: &str, step: &str, err
         )
     });
     if written.is_err() {
-        eprintln!("AliasMode could not store the cause of the failed update");
+        eprintln!("NEXORA could not store the cause of the failed update");
     }
 }
 
@@ -876,7 +876,7 @@ pub async fn update_now(
         target_os = "macos",
         target_os = "linux"
     )) {
-        return Err("AliasMode updates are not available on this system.".to_owned());
+        return Err("NEXORA updates are not available on this system.".to_owned());
     }
     let _guard = coordinator
         .0
@@ -884,18 +884,18 @@ pub async fn update_now(
         .map_err(|_| UPDATE_BUSY.to_owned())?;
     let _ = on_progress.send(UpdateProgress::Preparing);
     let handoff = InstallerHandoff::prepare().map_err(|error| {
-        eprintln!("AliasMode update install-root preparation failed: {error}");
+        eprintln!("NEXORA update install-root preparation failed: {error}");
         INSTALLATION_UNSAFE.to_owned()
     })?;
     let data_dir = app.path().app_data_dir().map_err(|_| {
-        eprintln!("AliasMode update app-data path was unavailable");
+        eprintln!("NEXORA update app-data path was unavailable");
         INSTALLATION_UNSAFE.to_owned()
     })?;
     let discovered = match discover_update(&app, cfg!(windows).then_some(&handoff)).await {
         Ok(Some(discovered)) => discovered,
-        Ok(None) => return Err("AliasMode is already up to date.".to_owned()),
+        Ok(None) => return Err("NEXORA is already up to date.".to_owned()),
         Err(error) => {
-            eprintln!("AliasMode update recheck failed: {error}");
+            eprintln!("NEXORA update recheck failed: {error}");
             log_update_failure(&data_dir, "the newest release", "check", &error);
             return Err(CHECK_FAILED.to_owned());
         }
@@ -922,7 +922,7 @@ pub async fn update_now(
     match run_verified_update(
         async {
             let log = |step: &str, error: &str| {
-                eprintln!("AliasMode update {step} failed: {error}");
+                eprintln!("NEXORA update {step} failed: {error}");
                 log_update_failure(&download_data_dir, &expected_version, step, error);
             };
             let client = download_client(download_proxy_url.as_ref()).map_err(|error| {
@@ -1008,11 +1008,11 @@ pub async fn update_now(
         // The download step already logged its cause and chose the message.
         Err(UpdatePreparationError::Download(message)) => Err(message),
         Err(UpdatePreparationError::Prepare(error)) => {
-            eprintln!("AliasMode update install-root validation failed: {error}");
+            eprintln!("NEXORA update install-root validation failed: {error}");
             Err(INSTALLATION_UNSAFE.to_owned())
         }
         Err(UpdatePreparationError::Cleanup(error)) => {
-            eprintln!("AliasMode update browser cleanup failed: {error}");
+            eprintln!("NEXORA update browser cleanup failed: {error}");
             record_update_failure(&data_dir, &handoff.id, UpdateFailureReason::BrowserCleanup);
             shutdown::exit_after_update_cleanup_failure(app, &sidecar, error);
             Err(CLEANUP_FAILED.to_owned())
