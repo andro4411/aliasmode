@@ -901,7 +901,7 @@ jobs:
           set -euo pipefail
           root="$GITHUB_WORKSPACE/signed-current"
           tag="v${RELEASE_VERSION}"
-          release_name="AliasMode ${RELEASE_VERSION}"
+          release_name="NEXORA ${RELEASE_VERSION}"
           marker="<!-- aliasmode-release-run:${GITHUB_RUN_ID};source:${RELEASE_SOURCE} -->"
           full_name="NEXORA_${RELEASE_VERSION}_x64-offline-setup.exe"
           slim_name="NEXORA_${RELEASE_VERSION}_x64-setup.exe"
