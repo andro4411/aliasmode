@@ -479,15 +479,25 @@ function useDismiss<T extends HTMLElement>(open: boolean, close: () => void) {
 }
 
 /**
- * The Alias Loop mark, inlined so it can follow the theme: the dark arm is
- * near-black in the packaged SVG and would vanish on a dark surface, so here it
- * takes currentColor (the theme's ink) and the loop arm takes the accent.
+ * NEXORA geometric hexagon mark. The gradient and restrained glow are kept
+ * inline so the same mark works in both light and dark dashboard themes.
  */
 function AliasLoop({ className }: { className?: string }) {
   return (
     <svg className={className ? `alias-loop ${className}` : "alias-loop"} viewBox="0 0 512 512" aria-hidden="true">
-      <path d="M152 96H320C380 96 416 136 416 196V316C416 376 376 416 316 416H196C136 416 96 376 96 316V288" stroke="currentColor" />
-      <path className="loop-accent" d="M96 288C96 240 136 208 184 208H280" stroke="#2457D6" />
+      <defs>
+        <linearGradient id="nexora-mark-gradient" x1="90" y1="120" x2="422" y2="390" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#20F4E8" />
+          <stop offset="0.48" stopColor="#247BFF" />
+          <stop offset="1" stopColor="#C13CFF" />
+        </linearGradient>
+        <filter id="nexora-mark-glow" x="-35%" y="-35%" width="170%" height="170%">
+          <feGaussianBlur stdDeviation="12" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+      <path className="nexora-hex" d="M256 58 422 154V358L256 454 90 358V154Z" fill="none" stroke="url(#nexora-mark-gradient)" strokeWidth="28" strokeLinejoin="round" filter="url(#nexora-mark-glow)" />
+      <path className="nexora-letter" d="M174 342V170L338 342V170" fill="none" stroke="url(#nexora-mark-gradient)" strokeWidth="42" strokeLinecap="round" strokeLinejoin="round" filter="url(#nexora-mark-glow)" />
     </svg>
   );
 }
@@ -737,10 +747,10 @@ function ModeSwitchConfirmation({
         <div className="modal-body">
           <p>
             {toLocal
-              ? "Cloud profiles will not appear until you switch back. Local mode does not contact AliasMode Cloud."
-              : "Your Local profiles stay on this computer. AliasMode does not upload them to Cloud automatically."}
+              ? "Cloud profiles will not appear until you switch back. Local mode does not contact NEXORA Cloud."
+              : "Your Local profiles stay on this computer. NEXORA does not upload them to Cloud automatically."}
           </p>
-          <p className="hint">AliasMode saves and closes active browsers, then restarts automatically.</p>
+          <p className="hint">NEXORA saves and closes active browsers, then restarts automatically.</p>
           {error && <div className="modal-err" role="alert">{error}</div>}
         </div>
         <div className="modal-foot">
@@ -819,7 +829,7 @@ const FINGERPRINT_EDIT_WARNING = `These settings work together. Changing them ca
 
 Save fingerprint changes?`;
 
-const CLOAKBROWSER_NOTE = "CloakBrowser profiles on one computer can be linked to each other. Use AliasMode Chromium or AliasMode Firefox for separate identities.";
+const CLOAKBROWSER_NOTE = "CloakBrowser profiles on one computer can be linked to each other. Use NEXORA Chromium or NEXORA Firefox for separate identities.";
 
 /** "Client/Platform" on two lines: the parent path above, the last part below. Each line gets the full
     column width, so a long folder name never hides which client folder the profile is in. */
@@ -847,8 +857,8 @@ const ENGINE_MARKS = {
 } as const;
 
 function browserLabel(engine: "chromium" | "firefox", chromiumRuntime?: string): string {
-  if (engine === "firefox") return "AliasMode Firefox";
-  return chromiumRuntime ? "AliasMode Chromium" : "CloakBrowser";
+  if (engine === "firefox") return "NEXORA Firefox";
+  return chromiumRuntime ? "NEXORA Chromium" : "CloakBrowser";
 }
 
 /** The profile-editor fields a preset sets. Blank settings keep the profile's value; Firefox keeps its operating system. */
@@ -1083,9 +1093,9 @@ function FingerprintSettings({
         })}
         <div className="hint">{t("We recommend keeping every setting automatic. Custom values can make the browser look inconsistent, easier to detect, and can trigger account checks.")}</div>
         <div className="hint">{onTimezoneChange
-          ? `${t("Leave a field blank to keep it automatic. A timezone you type stays when the proxy changes.")}${chromiumRuntime && cores ? ` ${t("AliasMode Chromium shows at most the processor count of the computer it runs on.")}` : ""}`
+          ? `${t("Leave a field blank to keep it automatic. A timezone you type stays when the proxy changes.")}${chromiumRuntime && cores ? ` ${t("NEXORA Chromium shows at most the processor count of the computer it runs on.")}` : ""}`
           : engine === "firefox"
-            ? t("AliasMode Firefox uses its native profile. Automation connects through Playwright instead of CDP, and add-ons come from addons.mozilla.org.")
+            ? t("NEXORA Firefox uses its native profile. Automation connects through Playwright instead of CDP, and add-ons come from addons.mozilla.org.")
             : t("The browser keeps the locked values coordinated. Screen and operating system are the only fingerprint settings you can override.")}</div>
         {onUndo && <button type="button" className="btn ghost" disabled={disabled} onClick={onUndo}>{t("Undo fingerprint edits")}</button>}
       </div>
@@ -1162,7 +1172,7 @@ function isUpdateHighlights(value: unknown): value is string[] {
 }
 
 function parseDesktopUpdateStatus(value: unknown): DesktopUpdateStatus {
-  if (!value || typeof value !== "object") throw new Error("AliasMode returned an invalid update status.");
+  if (!value || typeof value !== "object") throw new Error("NEXORA returned an invalid update status.");
   const status = value as Record<string, unknown>;
   if (status.state === "upToDate" && typeof status.currentVersion === "string") {
     return { state: "upToDate", currentVersion: status.currentVersion };
@@ -1180,11 +1190,11 @@ function parseDesktopUpdateStatus(value: unknown): DesktopUpdateStatus {
       highlights: status.highlights,
     };
   }
-  throw new Error("AliasMode returned an invalid update status.");
+  throw new Error("NEXORA returned an invalid update status.");
 }
 
 function parseDesktopUpdateMessage(value: unknown): DesktopUpdateMessage {
-  if (!value || typeof value !== "object") throw new Error("AliasMode returned invalid update progress.");
+  if (!value || typeof value !== "object") throw new Error("NEXORA returned invalid update progress.");
   const progress = value as Record<string, unknown>;
   if (progress.phase === "ready" && typeof progress.version === "string" && isUpdateHighlights(progress.highlights)) {
     return { phase: "ready", version: progress.version, highlights: progress.highlights };
@@ -1214,7 +1224,7 @@ function parseDesktopUpdateMessage(value: unknown): DesktopUpdateMessage {
       totalBytes: progress.totalBytes as number | null,
     };
   }
-  throw new Error("AliasMode returned invalid update progress.");
+  throw new Error("NEXORA returned invalid update progress.");
 }
 
 function desktopInvoke(): DesktopInvoke | undefined {
@@ -1669,7 +1679,7 @@ function App() {
   const canEditCloud = !isCloudMode || cloudAuth?.workspace?.role === "owner" || cloudAuth?.workspace?.role === "admin" ||
     team?.folders.some((folder) => folder.permission === "edit" && !folder.archivedAt) === true;
   const canManageCloudFolders = cloudAuth?.workspace?.role === "owner" || cloudAuth?.workspace?.role === "admin";
-  // In-app wallet and proxy store, when this AliasMode Cloud has it. Otherwise
+  // In-app wallet and proxy store, when this NEXORA Cloud has it. Otherwise
   // the offers stay links to NobleProxy.
   const cloudStore = useCloudStore(isCloudMode && workspaceReady && !restartRequired, `${cloudAuth?.user?.id ?? ""}:${cloudAuth?.workspace?.id ?? ""}`);
   const storeSnapshot = cloudStore.state?.available === true ? cloudStore.state : null;
@@ -1677,7 +1687,7 @@ function App() {
   // Cloud's proxyStoreMode "link" keeps the wallet (AI credits, renewals, owned proxies) but sells proxies on NobleProxy's page.
   const storeSells = !!storeSnapshot && storeSnapshot.wallet.proxyStoreMode !== "link";
   useStoreEvents(storeSells);
-  // Support AliasMode: the supporter record in Cloud mode, the panel's placement while it is open, and the prompt card.
+  // Support NEXORA: the supporter record in Cloud mode, the panel's placement while it is open, and the prompt card.
   const support = useSupportStatus(isCloudMode && workspaceReady && !restartRequired, `${cloudAuth?.user?.id ?? ""}:${cloudAuth?.workspace?.id ?? ""}`);
   const supporter = supporterOf(support.state);
   const [supportSource, setSupportSource] = useState<SupportSource | null>(null);
@@ -1897,7 +1907,7 @@ function App() {
       typeof created.url !== "string" || !created.url ||
       typeof created.token !== "string" || !created.token
     ) {
-      throw new Error("AliasMode Cloud returned invalid Remote MCP settings.");
+      throw new Error("NEXORA Cloud returned invalid Remote MCP settings.");
     }
     try {
       await storeDesktopRemoteMcpCredential({
@@ -2906,7 +2916,7 @@ function App() {
   const startNewIdentity = async (profile: UiProfile) => {
     if (!await confirm({
       title: t("New identity"),
-      message: t("Start a new identity? This deletes this profile's cookies, logins, history, bookmarks, saved passwords and add-ons installed inside the browser, and gives it a new fingerprint. A Cloud profile is reset on every computer: other computers finish the reset when they next open it. Extensions assigned in AliasMode stay."),
+      message: t("Start a new identity? This deletes this profile's cookies, logins, history, bookmarks, saved passwords and add-ons installed inside the browser, and gives it a new fingerprint. A Cloud profile is reset on every computer: other computers finish the reset when they next open it. Extensions assigned in NEXORA stay."),
       confirmLabel: t("Start new identity"),
       danger: true,
     })) return;
@@ -3603,7 +3613,7 @@ function App() {
     if (!await confirm({
       title: t("Convert to desktop"),
       message: `Convert ${ids.length} selected mobile persona(s) to stable desktop personas?\n\n` +
-        "Account data, sessions, proxies, timezones and fingerprint seeds are preserved. Android keeps the Windows desktop family used by older AliasMode; iPhone/iPad keeps macOS. A website may request device verification on first launch.",
+        "Account data, sessions, proxies, timezones and fingerprint seeds are preserved. Android keeps the Windows desktop family used by older NEXORA; iPhone/iPad keeps macOS. A website may request device verification on first launch.",
       confirmLabel: t("Convert"),
     })) return;
     setActionErr(null);
@@ -3769,21 +3779,21 @@ function App() {
       <>
         <main className="onboarding">
         <section className="onboarding-card" aria-labelledby="onboarding-title">
-          <div className="onboarding-brand"><AliasLoop />AliasMode <span>by Xreacher</span></div>
+          <div className="onboarding-brand"><AliasLoop />NEXORA <span>by Xreacher</span></div>
           {restartRequired ? (
             <>
               <h1 id="onboarding-title">{appMode?.mode === "cloud" ? t("Switching to Cloud mode") : t("Switching to Local mode")}</h1>
               {desktopInvoke() ? (
                 <>
-                  <p role="status">{t("AliasMode restarts to finish the switch.")}</p>
+                  <p role="status">{t("NEXORA restarts to finish the switch.")}</p>
                   {modeErr && <div className="mode-error" role="alert">{modeErr}</div>}
-                  <button className="mode-primary" type="button" onClick={() => void desktopInvoke()?.("restart_after_mode_change").catch((error) => setModeErr(String(error)))}>{t("Restart AliasMode")}</button>
+                  <button className="mode-primary" type="button" onClick={() => void desktopInvoke()?.("restart_after_mode_change").catch((error) => setModeErr(String(error)))}>{t("Restart NEXORA")}</button>
                 </>
               ) : (
                 <>
-                  <p>{t("Quit and reopen AliasMode to finish the switch.")}</p>
+                  <p>{t("Quit and reopen NEXORA to finish the switch.")}</p>
                   {modeErr && <div className="mode-error" role="alert">{modeErr}</div>}
-                  <button className="mode-primary" type="button" onClick={() => window.close()}>{t("Quit AliasMode")}</button>
+                  <button className="mode-primary" type="button" onClick={() => window.close()}>{t("Quit NEXORA")}</button>
                 </>
               )}
             </>
@@ -3791,7 +3801,7 @@ function App() {
             cloudAuth?.authenticated ? (
               <>
                 <h1 id="onboarding-title">{t("Review the Cloud terms")}</h1>
-                <p>{t("Accept the terms to start using AliasMode Cloud.")}</p>
+                <p>{t("Accept the terms to start using NEXORA Cloud.")}</p>
                 <div className="auth-actions">
                   <a href="https://aliasmode.com/terms/" target="_blank" rel="noreferrer">{t("Terms")}</a>
                   <a href="https://aliasmode.com/privacy/" target="_blank" rel="noreferrer">{t("Privacy")}</a>
@@ -3862,7 +3872,7 @@ function App() {
               </>
             ) : (
               <>
-                <h1 id="onboarding-title">{authView === "signin" ? t("Sign in to AliasMode Cloud") : t("Create your Cloud account")}</h1>
+                <h1 id="onboarding-title">{authView === "signin" ? t("Sign in to NEXORA Cloud") : t("Create your Cloud account")}</h1>
                 <p>{t("Sync your profiles across your computers and work with your team.")}</p>
                 <form className="auth-form" onSubmit={(event) => { event.preventDefault(); void submitCloudAuth(); }}>
                   <label>{t("Email")}<input type="email" autoComplete="email" required value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} /></label>
@@ -3883,17 +3893,17 @@ function App() {
             )
           ) : appMode ? (
             <>
-              <h1 id="onboarding-title">{t("How do you want to use AliasMode?")}</h1>
+              <h1 id="onboarding-title">{t("How do you want to use NEXORA?")}</h1>
               <p>{t("Choose where browser profiles live for this installation.")}</p>
               <div className="mode-options">
                 <button className="mode-option primary" type="button" disabled={modeBusy} onClick={() => chooseMode("cloud")}>
                   <span className="badge"><Icon name="cloud" className="lg" /></span>
-                  <strong>AliasMode Cloud</strong>
+                  <strong>NEXORA Cloud</strong>
                   <span>{t("Sync your profiles across your computers and work with your team.")}</span>
                 </button>
                 <button className="mode-option" type="button" disabled={modeBusy} onClick={() => chooseMode("local")}>
                   <span className="badge"><Icon name="laptop" className="lg" /></span>
-                  <strong>AliasMode Local</strong>
+                  <strong>NEXORA Local</strong>
                   <span>{t("No account. Profile data stays on this computer and analytics is off.")}</span>
                 </button>
               </div>
@@ -3902,7 +3912,7 @@ function App() {
           ) : (
             <>
               {!connErr && <span className="onboarding-progress" aria-hidden="true" />}
-              <h1 id="onboarding-title">{t("Starting AliasMode")}</h1>
+              <h1 id="onboarding-title">{t("Starting NEXORA")}</h1>
               <p>{connErr ?? t("Loading your configuration…")}</p>
               {connErr && <button className="mode-primary" type="button" onClick={() => window.location.reload()}>{t("Try again")}</button>}
             </>
@@ -3989,7 +3999,7 @@ function App() {
           </button>
         )}
         <div className="brandrow">
-          <div className="brand"><AliasLoop />AliasMode</div>
+          <div className="brand"><AliasLoop />NEXORA</div>
           {appVersion && <span className="appversion" title={appVersion}>{appVersion}</span>}
         </div>
         <div className="newrow">
@@ -4037,8 +4047,8 @@ function App() {
                   href={proxyOfferUrl("sidebar-cart", language)}
                   target="_blank"
                   rel="noreferrer"
-                  title={t("Buy proxies at the AliasMode price")}
-                  aria-label={t("Buy proxies from NobleProxy at the AliasMode user price (opens externally)")}
+                  title={t("Buy proxies at the NEXORA price")}
+                  aria-label={t("Buy proxies from NobleProxy at the NEXORA user price (opens externally)")}
                 ><CartIcon /></a>
               )}
             </div>
@@ -4164,9 +4174,9 @@ function App() {
         </div>
 
         <div className="sidefoot">
-          <button type="button" className={`navitem support-nav${supporter?.tier ? ` tier-${supporter.tier}` : ""}`} data-tip={t("Support AliasMode")} title={t("Support AliasMode")}
+          <button type="button" className={`navitem support-nav${supporter?.tier ? ` tier-${supporter.tier}` : ""}`} data-tip={t("Support NEXORA")} title={t("Support NEXORA")}
             onClick={() => setSupportSource("sidebar")}>
-            <HeartIcon filled={!!supporter?.tier} /><span className="navlabel">{t("Support AliasMode")}</span>
+            <HeartIcon filled={!!supporter?.tier} /><span className="navlabel">{t("Support NEXORA")}</span>
           </button>
           {!appMode?.legacyRemote && <button type="button" className={`navitem${view === "trash" ? " active" : ""}`} data-tip={t("Trash")} title={t("Trash")} onClick={() => setView("trash")}>
             <Icon name="trash" /><span className="navlabel">{t("Trash")}</span>
@@ -4188,11 +4198,11 @@ function App() {
               <Icon name="help" /><span className="navlabel">{t("Help")}</span>
             </button>
             {helpMenu && <div className="popover help-menu" role="menu" style={helpMenu} onClick={() => setHelpMenu(null)}>
-              <a className="pop-item" role="menuitem" href="https://aliasmode.com/support/" target="_blank" rel="noreferrer" title={t("Support — chat with the AliasMode team")}>
+              <a className="pop-item" role="menuitem" href="https://aliasmode.com/support/" target="_blank" rel="noreferrer" title={t("Support — chat with the NEXORA team")}>
                 <Icon name="help" className="sm" />{t("Get support")}
               </a>
               {PROJECT_LINKS.map((link) => (
-                <a key={link.label} className="pop-item" role="menuitem" href={link.href} target="_blank" rel="noreferrer" aria-label={t("AliasMode on {name}", { name: link.label })}>
+                <a key={link.label} className="pop-item" role="menuitem" href={link.href} target="_blank" rel="noreferrer" aria-label={t("NEXORA on {name}", { name: link.label })}>
                   <svg className="brandmark" viewBox="0 0 24 24" aria-hidden="true"><path d={link.path} /></svg>{link.label}
                 </a>
               ))}
@@ -4205,7 +4215,7 @@ function App() {
           <button type="button" className={`navitem${view === "settings" ? " active" : ""}`} data-tip={t("Settings")} title={t("Settings")} onClick={() => openAccountSettings()}>
             <Icon name="settings" /><span className="navlabel">{t("Settings")}</span>
           </button>
-          <p className="footer-mark" aria-hidden="true">AliasMode</p>
+          <p className="footer-mark" aria-hidden="true">NEXORA</p>
         </div>
         {modeErr && <div className="mode-error" role="alert">{modeErr}</div>}
       </aside>
@@ -4394,7 +4404,7 @@ function App() {
         <div className="update-banner">
           <Icon name="import" />
           <div className="update-copy">
-            <span role="status"><strong>{t("AliasMode {version} is available.", { version: desktopUpdate.version })}</strong> {t("The update will save active browsers and restart the app.")}</span>
+            <span role="status"><strong>{t("NEXORA {version} is available.", { version: desktopUpdate.version })}</strong> {t("The update will save active browsers and restart the app.")}</span>
             <UpdateHighlights version={desktopUpdate.version} highlights={desktopUpdate.highlights} />
             {desktopUpdateProgress && <DesktopUpdateProgressView progress={desktopUpdateProgress} />}
             {desktopUpdateErr && <span className="modal-err" role="alert">{t(desktopUpdateErr)}</span>}
@@ -4916,7 +4926,7 @@ function App() {
               <ol className="steps">
                 <li>{t("Install the extension here. New installs stay unassigned.")}</li>
                 <li>{t("Use")} <b>{t("Edit > Extensions")}</b> {isCloudMode ? t("to assign it to a profile.") : t("to assign it to a profile, or assign many at once from the roster toolbar.")}</li>
-                <li>{t("Reopen the profile. AliasMode loads the extension when the browser starts.")}</li>
+                <li>{t("Reopen the profile. NEXORA loads the extension when the browser starts.")}</li>
               </ol>
             </div>
           </section>
@@ -5029,7 +5039,7 @@ function App() {
 <section className="settings-card">
             <header><Icon name="sun" className="sm" /><h2>{t("Appearance")}</h2></header>
             <div className="card-body">
-              <p>{t("Choose how AliasMode looks. System follows your operating system setting.")}</p>
+              <p>{t("Choose how NEXORA looks. System follows your operating system setting.")}</p>
               <div className="segmented" role="radiogroup" aria-label={t("Theme")}>
                 {THEMES.map((option) => (
                   <button
@@ -5071,14 +5081,14 @@ function App() {
                 <span>{t(desktopUpdateResultSummary.detail)}</span>
               </div>
             )}
-            {desktopUpdate?.state === "upToDate" && <p role="status">{t("AliasMode is up to date.")}</p>}
+            {desktopUpdate?.state === "upToDate" && <p role="status">{t("NEXORA is up to date.")}</p>}
             {desktopUpdate?.state === "available" && (
               <>
                 <p role="status">{t("Version {version} is ready. Active browsers will be saved and closed.", { version: desktopUpdate.version })}</p>
                 <UpdateHighlights version={desktopUpdate.version} highlights={desktopUpdate.highlights} />
               </>
             )}
-            {!desktopUpdate && !desktopUpdateChecking && <p>{t("AliasMode checks for updates when it starts.")}</p>}
+            {!desktopUpdate && !desktopUpdateChecking && <p>{t("NEXORA checks for updates when it starts.")}</p>}
             {desktopUpdateProgress && <DesktopUpdateProgressView progress={desktopUpdateProgress} />}
             {desktopUpdateErr && <div className="modal-err" role="alert">{t(desktopUpdateErr)}</div>}
             <div className="update-actions">
@@ -5098,7 +5108,7 @@ function App() {
               <header><Icon name="settings" className="sm" /><h2>{t("When the window closes")}</h2></header>
               <div className="card-body">
                 <div className="settings-row">
-                  <span>{t("Keep AliasMode running in the tray so schedules and scripts continue.")}</span>
+                  <span>{t("Keep NEXORA running in the tray so schedules and scripts continue.")}</span>
                   <select className="select" value={closeToTray} onChange={(e) => void changeCloseToTray(e.target.value as "ask" | "tray" | "quit")}>
                     <option value="ask">{t("Ask me")}</option>
                     <option value="tray">{t("Keep running in the tray")}</option>
@@ -5140,11 +5150,11 @@ function App() {
           </section>
 
           <section className="settings-card support-settings">
-            <header><HeartIcon filled className="sm" /><h2>{t("Support AliasMode")}</h2>{supporter?.tier && <SupporterBadge tier={supporter.tier} />}</header>
+            <header><HeartIcon filled className="sm" /><h2>{t("Support NEXORA")}</h2>{supporter?.tier && <SupporterBadge tier={supporter.tier} />}</header>
             <div className="card-body">
-              <p>{t("AliasMode is free and open source. Supporters pay for servers and engine builds.")}</p>
+              <p>{t("NEXORA is free and open source. Supporters pay for servers and engine builds.")}</p>
               <button className="btn" type="button" onClick={() => setSupportSource("settings")}>
-                <HeartIcon className="sm" />{supporter?.tier ? t("Support again or edit your profile") : t("Support AliasMode")}
+                <HeartIcon className="sm" />{supporter?.tier ? t("Support again or edit your profile") : t("Support NEXORA")}
               </button>
             </div>
           </section>
@@ -5152,7 +5162,7 @@ function App() {
           <section className="settings-card">
             <header><Icon name={isCloudMode ? "laptop" : "cloud"} className="sm" /><h2>{t("Switch mode")}</h2></header>
             <div className="card-body settings-mode">
-              <p>{isCloudMode ? t("Local mode keeps this installation offline from AliasMode Cloud.") : t("Cloud mode requires an account and does not upload Local profiles automatically.")}</p>
+              <p>{isCloudMode ? t("Local mode keeps this installation offline from NEXORA Cloud.") : t("Cloud mode requires an account and does not upload Local profiles automatically.")}</p>
               <button className="btn" type="button" disabled={modeBusy || desktopUpdateInstalling} onClick={() => requestModeSwitch(isCloudMode ? "local" : "cloud")}>
                 <Icon name={isCloudMode ? "laptop" : "cloud"} className="sm" />
                 {t("Switch to {target}", { target: isCloudMode ? t("Local") : t("Cloud") })}
@@ -5196,7 +5206,7 @@ function App() {
                 </span>
               </header>
               <div className="card-body">
-                <p>{t("Connect an AI client on another computer. Browser windows open on this Windows PC, so keep AliasMode running.")}</p>
+                <p>{t("Connect an AI client on another computer. Browser windows open on this Windows PC, so keep NEXORA running.")}</p>
                 {remoteMcp.state === "loading" && <p className="hint" role="status">{t("Preparing your secure connection…")}</p>}
                 {remoteMcp.state === "active" && remoteMcp.url && remoteMcp.token && (
                   <>
@@ -5220,7 +5230,7 @@ function App() {
                       <ol>
                         <li>{t("Add a custom MCP connector or app.")}</li>
                         <li>{t("Paste the MCP server URL and select Connect.")}</li>
-                        <li>{t("Sign into AliasMode and select Allow.")}</li>
+                        <li>{t("Sign into NEXORA and select Allow.")}</li>
                       </ol>
                       <details>
                         <summary>{t("Claude Code and other clients")}</summary>
@@ -5501,8 +5511,8 @@ function App() {
                   <select value={form.chromiumRuntime} onChange={(e) => setF("chromiumRuntime", e.target.value as "" | "aliasmode")}>
                     {/* CloakBrowser publishes no Mac build after 145. */}
                     {appMode?.defaultChromiumRuntime
-                      ? <><option value="aliasmode">{t("AliasMode Chromium 159 (default)")}</option><option value="">{appMode.hostOs === "macos" ? t("CloakBrowser 145") : t("CloakBrowser 146")}</option></>
-                      : <><option value="">{appMode?.hostOs === "macos" ? t("CloakBrowser 145 (default)") : t("CloakBrowser 146 (default)")}</option><option value="aliasmode">{t("AliasMode Chromium 159")}</option></>}
+                      ? <><option value="aliasmode">{t("NEXORA Chromium 159 (default)")}</option><option value="">{appMode.hostOs === "macos" ? t("CloakBrowser 145") : t("CloakBrowser 146")}</option></>
+                      : <><option value="">{appMode?.hostOs === "macos" ? t("CloakBrowser 145 (default)") : t("CloakBrowser 146 (default)")}</option><option value="aliasmode">{t("NEXORA Chromium 159")}</option></>}
                   </select>
                   <small>{!form.chromiumRuntime
                     ? t(CLOAKBROWSER_NOTE)
@@ -5646,7 +5656,7 @@ function App() {
                     <div className="persona-warning">
                       <strong><Icon name="warning" className="sm" />{t("Imported mobile persona cannot open safely")}</strong>
                       <span>
-                        Older AliasMode opened it as a desktop browser anyway: Android became Windows; iPhone/iPad became macOS. That looked usable, but it was not coherent mobile emulation.
+                        Older NEXORA opened it as a desktop browser anyway: Android became Windows; iPhone/iPad became macOS. That looked usable, but it was not coherent mobile emulation.
                       </span>
                       <span>
                         Convert it once to {editMobile.platform === "macos" ? "macOS" : "Windows"} desktop. Cookies, login/session, proxy, timezone, credentials and fingerprint seed stay intact
@@ -5975,7 +5985,7 @@ function App() {
                 {t("Anything chosen above overrides that field on every imported record, including provider exports that already carry a group.")}
               </p>
               <p className="formnote">
-                {t("An AliasMode export also carries")} <code>seed</code>{t("(seed)")}、<code>timezone</code>{t("(timezone)")}{t(" and ")}{" "}
+                {t("An NEXORA export also carries")} <code>seed</code>{t("(seed)")}、<code>timezone</code>{t("(timezone)")}{t(" and ")}{" "}
                 <code>platform_os</code>{t("(operating system)")}{t(", which recreate the exact browser fingerprint. Its")}{" "}
                 <code>fp_*</code> {t("columns are a")} <b>{t("record")}</b>{" "}
                 {t("of the fingerprint that was measured, not settings — they are checked after the browser opens, never applied to it.")}
@@ -6070,7 +6080,7 @@ function App() {
 
 const rootElement = document.getElementById("root")!;
 // The desktop shell opens outside links itself, from its allowlist. Its shell plugin also listens on
-// <body>: it cancels the click and asks for a command that AliasMode does not grant, so the link does
+// <body>: it cancels the click and asks for a command that NEXORA does not grant, so the link does
 // nothing. Stop the click here, so every outside link takes the allowlist path.
 rootElement.addEventListener("click", (event) => {
   if (event.target instanceof Element && event.target.closest('a[target="_blank"]')) event.stopPropagation();
