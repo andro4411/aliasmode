@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs AliasMode for Linux (x64) from a GitHub Release into your home folder.
+# Installs NEXORA for Linux (x64) from a GitHub Release into your home folder.
 #   install-linux.sh [--version <version>] [--agent-setup]
 # --agent-setup also connects installed AI agent clients and prints the helper's JSON result.
 # Missing system libraries and the Chrome sandbox permission need your password once (sudo).
@@ -90,14 +90,14 @@ install_system_packages() {
 }
 
 # Ubuntu 23.10 and later let a program create the user namespace of Chrome's sandbox only
-# when an AppArmor profile allows it. The Chrome runtimes that AliasMode downloads get one.
+# when an AppArmor profile allows it. The Chrome runtimes that NEXORA downloads get one.
 apparmor_profile="/etc/apparmor.d/aliasmode-chromium"
 allow_chrome_sandbox() {
   [[ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null || true)" == 1 ]] || return 0
   [[ -f "$apparmor_profile" ]] && return 0
   echo "NEXORA allows its Chrome runtimes to start their sandbox (AppArmor profile $apparmor_profile)."
   as_root tee "$apparmor_profile" >/dev/null <<'PROFILE'
-# AliasMode: the Chrome runtimes that AliasMode downloads may create the user namespace of their sandbox.
+# NEXORA: the Chrome runtimes that NEXORA downloads may create the user namespace of their sandbox.
 abi <abi/4.0>,
 include <tunables/global>
 
@@ -144,7 +144,7 @@ install_system_packages
 allow_chrome_sandbox
 
 if [[ "$(installed_version || true)" != "$version" ]]; then
-  running && fail "NEXORA is open. Quit AliasMode, then run this command again"
+  running && fail "NEXORA is open. Quit NEXORA, then run this command again"
   mkdir -p "$data_home"
   # Unpacked beside the app folder, so the swap stays on one file system.
   work="$(mktemp -d "$data_home/.aliasmode-install.XXXXXX")"
