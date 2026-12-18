@@ -75,8 +75,8 @@ jobs:
           echo
           files="$RUNNER_TEMP/release/v$version"
           mkdir -p "$files"
-          tar --hard-dereference -czf "$files/AliasMode_${version}_x86_64-linux.tar.gz" -C "$RUNNER_TEMP" AliasMode
-          (cd "$files" && sha256sum "AliasMode_${version}_x86_64-linux.tar.gz" > SHA256SUMS-linux.txt)
+          tar --hard-dereference -czf "$files/NEXORA_${version}_x86_64-linux.tar.gz" -C "$RUNNER_TEMP" AliasMode
+          (cd "$files" && sha256sum "NEXORA_${version}_x86_64-linux.tar.gz" > SHA256SUMS-linux.txt)
           ls -l "$files"
           cat "$files/SHA256SUMS-linux.txt"
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -134,7 +134,7 @@ jobs:
         run: |
           set -euo pipefail
           root="$HOME/.local/share/aliasmode"
-          archive="AliasMode_${VERSION}_x86_64-linux.tar.gz"
+          archive="NEXORA_${VERSION}_x86_64-linux.tar.gz"
           # A damaged download must be refused before anything is installed.
           bad="$RUNNER_TEMP/bad-release/v$VERSION"
           mkdir -p "$bad"
@@ -529,7 +529,7 @@ jobs:
           bunx tauri build --bundles deb --config "$work/test-key.json"
           data="$(find src-tauri/target/release/bundle/deb -mindepth 2 -maxdepth 2 -type d -name data | head -n 1)"
           cp -a "$data/usr" "$work/AliasMode"
-          archive="AliasMode_${successor}_x86_64-linux.tar.gz"
+          archive="NEXORA_${successor}_x86_64-linux.tar.gz"
           tar --hard-dereference -czf "$work/$archive" -C "$work" AliasMode
           rm -rf "$work/AliasMode" src-tauri/target/release/bundle/deb
           TAURI_SIGNING_PRIVATE_KEY="$(cat "$work/update.key")" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="" bunx tauri signer sign "$work/$archive" > /dev/null
