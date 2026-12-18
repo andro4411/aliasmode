@@ -65,7 +65,7 @@ jobs:
           set -euo pipefail
           version="$(jq -er .version src-tauri/tauri.conf.json)"
           mkdir -p "$BUNDLE/dmg"
-          dmg="$BUNDLE/dmg/AliasMode_${version}_${ARCH}.dmg"
+          dmg="$BUNDLE/dmg/NEXORA_${version}_${ARCH}.dmg"
           venv="$RUNNER_TEMP/dmgbuild"
           if python3 -m venv "$venv" &&
             "$venv/bin/pip" install --quiet --require-hashes --only-binary :all: -r src-tauri/macos/dmg-requirements.txt &&
@@ -111,9 +111,9 @@ jobs:
           version="$(jq -er .version src-tauri/tauri.conf.json)"
           files="$RUNNER_TEMP/release/v$version"
           mkdir -p "$files"
-          cp "$BUNDLE/dmg/AliasMode_${version}_${ARCH}.dmg" "$files/"
-          tar -czf "$files/AliasMode_${version}_${ARCH}.app.tar.gz" -C "$BUNDLE/macos" AliasMode.app
-          (cd "$files" && shasum -a 256 "AliasMode_${version}_${ARCH}.app.tar.gz" "AliasMode_${version}_${ARCH}.dmg" > SHA256SUMS-macos.txt)
+          cp "$BUNDLE/dmg/NEXORA_${version}_${ARCH}.dmg" "$files/"
+          tar -czf "$files/NEXORA_${version}_${ARCH}.app.tar.gz" -C "$BUNDLE/macos" AliasMode.app
+          (cd "$files" && shasum -a 256 "NEXORA_${version}_${ARCH}.app.tar.gz" "NEXORA_${version}_${ARCH}.dmg" > SHA256SUMS-macos.txt)
           cat "$files/SHA256SUMS-macos.txt"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Install with the terminal installer
@@ -125,7 +125,7 @@ jobs:
           bad="$RUNNER_TEMP/bad-release/v$version"
           mkdir -p "$bad"
           cp "$RUNNER_TEMP/release/v$version/SHA256SUMS-macos.txt" "$bad/"
-          head -c 1000000 "$RUNNER_TEMP/release/v$version/AliasMode_${version}_${ARCH}.app.tar.gz" > "$bad/AliasMode_${version}_${ARCH}.app.tar.gz"
+          head -c 1000000 "$RUNNER_TEMP/release/v$version/NEXORA_${version}_${ARCH}.app.tar.gz" > "$bad/NEXORA_${version}_${ARCH}.app.tar.gz"
           if ALIASMODE_RELEASE_BASE="file://$RUNNER_TEMP/bad-release" bash scripts/install-macos.sh --version "$version"; then
             echo "the installer accepted a damaged download"
             exit 1
@@ -482,7 +482,7 @@ jobs:
           done
           bun run desktop:prepare:macos
           bunx tauri build --bundles app --config "$work/test-key.json"
-          archive="AliasMode_${successor}_${ARCH}.app.tar.gz"
+          archive="NEXORA_${successor}_${ARCH}.app.tar.gz"
           tar -czf "$work/$archive" -C "$BUNDLE/macos" AliasMode.app
           TAURI_SIGNING_PRIVATE_KEY="$(cat "$work/update.key")" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="" bunx tauri signer sign "$work/$archive" > /dev/null
           url="https://github.com/aliasmode/aliasmode/releases/download/v$successor/$archive"
