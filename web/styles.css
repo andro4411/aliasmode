@@ -551,12 +551,11 @@ input[type="checkbox"]:where(:not(.store-switch input, .support-monthly input)):
   display: inline-flex; align-items: center; gap: 8px; min-width: 0;
   color: var(--ink); font-size: 14px; font-weight: 650; letter-spacing: -0.02em;
 }
-/* Inline Alias Loop mark: the dark arm rides currentColor so it stays visible
-   on a dark surface; the loop arm follows the accent (the logo's own blue). */
-.alias-loop { flex: 0 0 auto; display: block; fill: none; color: var(--ink); }
-.alias-loop path { stroke-width: 64; stroke-linecap: round; stroke-linejoin: round; }
-.alias-loop .loop-accent { stroke: var(--accent); }
-.brand .alias-loop { width: 20px; height: 20px; }
+/* NEXORA neon hexagon mark: restrained glow keeps the symbol crisp at 20px. */
+.alias-loop { flex: 0 0 auto; display: block; overflow: visible; }
+.alias-loop .nexora-hex, .alias-loop .nexora-letter { vector-effect: non-scaling-stroke; }
+.brand .alias-loop { width: 22px; height: 22px; filter: drop-shadow(0 0 3px rgb(37 173 255 / 34%)); }
+.onboarding-brand .alias-loop { width: 24px; height: 24px; }
 .appversion {
   margin-left: auto; padding: 0;
   color: var(--faint); background: none;
